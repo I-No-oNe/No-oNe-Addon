@@ -14,7 +14,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 
 public class LogFileArgumentType implements ArgumentType<String>, Global {
@@ -42,7 +42,7 @@ public class LogFileArgumentType implements ArgumentType<String>, Global {
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggest(getLogFileNames(), builder);
+        return SuggestionContext.suggest(getLogFileNames(), builder);
     }
 
     public List<String> getLogFileNames() {

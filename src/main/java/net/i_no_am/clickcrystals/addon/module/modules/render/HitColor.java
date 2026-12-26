@@ -1,15 +1,18 @@
 package net.i_no_am.clickcrystals.addon.module.modules.render;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.device.GpuDevice;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import io.github.itzispyder.clickcrystals.events.EventHandler;
 import io.github.itzispyder.clickcrystals.events.events.world.ClientTickEndEvent;
 import io.github.itzispyder.clickcrystals.modules.ModuleSetting;
 import io.github.itzispyder.clickcrystals.modules.settings.SettingSection;
 import io.github.itzispyder.clickcrystals.gui.misc.Color;
 import io.github.itzispyder.clickcrystals.util.minecraft.PlayerUtils;
-import net.i_no_am.clickcrystals.addon.accessor.OverlayTextureAccessor;
 import net.i_no_am.clickcrystals.addon.module.AddonListenerModule;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.util.ARGB;
 
 import java.awt.*;
@@ -27,61 +30,61 @@ public class HitColor extends AddonListenerModule {
             .def(0xFF00FFFF)
             .build());
 
-    private DynamicTexture imageBackedTexture;
+    private GpuTextureView overlay;
+    private int overlayColor;
 
     @Override
     public void onDisable() {
-        if (PlayerUtils.invalid() || imageBackedTexture == null) return;
-        resetOverlayColor(imageBackedTexture);
+        closeOverlay();
     }
 
     @EventHandler
     private void onTick(ClientTickEndEvent event) {
         if (!isEnabled() || PlayerUtils.invalid()) return;
-        imageBackedTexture = ((OverlayTextureAccessor) mc.gameRenderer.overlayTexture()).addon$getTexture();
-        applyOverlayColor(imageBackedTexture);
+        if (overlay != null && overlayColor == argb()) return;
+
+        closeOverlay();
+        overlayColor = argb();
+        overlay = createOverlay(overlayColor);
     }
 
+    public GpuTextureView getOverlay() {
+        return overlay;
+    }
 
     public Color getColor() {
         return color.getVal().withAlpha(255 - color.getVal().getAlpha());
     }
 
-    public void applyOverlayColor(DynamicTexture originalTexture) {
-        NativeImage nativeImage = originalTexture.getPixels();
-        if (nativeImage == null) return;
-
-        for (int i = 0; i < 16; ++i) {
-            for (int j = 0; j < 16; ++j) {
-                if (i < 8) {
-                    nativeImage.setPixel(j, i, argb());
-                } else {
-                    int k = (int) ((1.0F - (float) j / 15.0F * 0.75F) * 255.0F);
-                    nativeImage.setPixel(j, i, ARGB.white(k));
-                }
-            }
-        }
-        originalTexture.upload();
+    private void closeOverlay() {
+        if (overlay == null) return;
+        overlay.close();
+        overlay = null;
     }
 
-    public void resetOverlayColor(DynamicTexture originalTexture) {
-        if (imageBackedTexture == null) return;
-        NativeImage nativeImage = originalTexture.getPixels();
+    // same texture as vanilla's OverlayTexture, with the hit color in the top half
+    private static GpuTextureView createOverlay(int hitColor) {
+        GpuDevice device = RenderSystem.getDevice();
+        GpuTexture texture = device.createTexture(() -> "Hit Color Overlay", GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING, GpuFormat.RGBA8_UNORM, 16, 16, 1, 1);
+        GpuTextureView view = device.createTextureView(texture);
 
-        for (int i = 0; i < 16; ++i) {
-            for (int j = 0; j < 16; ++j) {
-                if (i < 8) {
-                    // Reset to default vanilla hit color
-                    nativeImage.setPixel(j, i, -1291911168);
-                } else {
-                    int k = (int) ((1.0F - (float) j / 15.0F * 0.75F) * 255.0F);
-                    nativeImage.setPixel(j, i, ARGB.white(k));
+        try (NativeImage image = new NativeImage(16, 16, false)) {
+            for (int i = 0; i < 16; ++i) {
+                for (int j = 0; j < 16; ++j) {
+                    if (i < 8) {
+                        image.setPixel(j, i, hitColor);
+                    } else {
+                        int k = (int) ((1.0F - (float) j / 15.0F * 0.75F) * 255.0F);
+                        image.setPixel(j, i, ARGB.white(k));
+                    }
                 }
             }
+            image.writeToGpuTexture(device.createCommandEncoder(), texture);
         }
-        originalTexture.upload();
-    }
 
+        texture.close(); // freed together with the view
+        return view;
+    }
 
     private int argb() {
         int alpha = 255 - color.getVal().getAlpha();

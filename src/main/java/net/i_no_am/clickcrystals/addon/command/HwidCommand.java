@@ -4,7 +4,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.github.itzispyder.clickcrystals.client.commands.Command;
 import net.i_no_am.clickcrystals.addon.utils.OsUtils;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.client.multiplayer.ClientSuggestionContext;
 
 public class HwidCommand extends Command {
     public HwidCommand(){
@@ -12,7 +12,7 @@ public class HwidCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<ClientSuggestionProvider> build) {
+    public void build(LiteralArgumentBuilder<ClientSuggestionContext> build) {
         build.executes(context -> {
             info( "Your HWID is: "+ ChatFormatting.GOLD + OsUtils.getHWID());
             OsUtils.copy(OsUtils.getHWID());

@@ -49,7 +49,7 @@ public class AddonWelcomeScreen extends GuiScreen {
 
     @Override
     public void baseRender(GuiGraphicsExtractor graphicsExtractor, int mouseX, int mouseY, float delta) {
-        this.extractPanorama(graphicsExtractor, delta);
+        this.extractPanorama(graphicsExtractor);
         this.extractBlurredBackground(graphicsExtractor);
         this.extractMenuBackground(graphicsExtractor);
 

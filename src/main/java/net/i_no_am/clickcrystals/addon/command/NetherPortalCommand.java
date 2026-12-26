@@ -3,7 +3,7 @@ package net.i_no_am.clickcrystals.addon.command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.github.itzispyder.clickcrystals.client.commands.Command;
 import net.i_no_am.clickcrystals.addon.utils.BlockUtils;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.client.multiplayer.ClientSuggestionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 
@@ -16,7 +16,7 @@ public class NetherPortalCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<ClientSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<ClientSuggestionContext> builder) {
         builder.executes(_ -> {
             BlockPos portalPos = BlockUtils.findBlockPos(Blocks.NETHER_PORTAL);
             if (portalPos == null) error("No Nether portals are nearby.");

@@ -39,7 +39,7 @@ public class AddonBanScreen extends GuiScreen {
     @Override
     public void baseRender(GuiGraphicsExtractor graphicsExtractor, int mouseX, int mouseY, float delta) {
         if (PlayerUtils.invalid()) {
-            this.extractPanorama(graphicsExtractor, delta);
+            this.extractPanorama(graphicsExtractor);
         }
         this.extractBlurredBackground(graphicsExtractor);
         this.extractMenuBackground(graphicsExtractor);
